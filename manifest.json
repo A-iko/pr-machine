@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "PR Machine",
+  "version": "1.0",
+  "description": "Copies GitHub PR details to clipboard formatted for Slack",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Copy PR Info"
+  }
+}
