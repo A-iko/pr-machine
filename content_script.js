@@ -1,4 +1,4 @@
-(function() {
+(function () {
   function getTitle() {
     const titleEl = document.querySelector(".markdown-title");
     if (!titleEl) return ["Unknown Title", ""];
@@ -23,7 +23,7 @@
       ":pepe-mtg:",
       ":peepo-cowboy:",
     ];
-    
+
     const emojis = (customEmojis && customEmojis.length > 0) ? customEmojis : defaultEmojis;
     const chosenEmojiIndex = Math.floor(Math.random() * emojis.length);
     return emojis[chosenEmojiIndex];
@@ -42,7 +42,7 @@
     if (diffStat) {
       const addedLines = diffStat.querySelector(".fgColor-success")?.innerText.trim() || "0";
       const removedLines = diffStat.querySelector(".fgColor-danger")?.innerText.trim() || "0";
-      const filesChanged = document.querySelector(".prc-CounterLabel-CounterLabel-X-kRU")?.innerText.trim() || "0";
+      const filesChanged = document.querySelector('#prs-files-anchor-tab [data-variant="secondary"]')?.innerText.trim() || "0";
       return [addedLines, removedLines, filesChanged];
     } else {
       console.warn("Element with ID 'diffstat' not found. Returning default values.");
@@ -62,9 +62,9 @@
 
     let lastLine = "";
     if (isScout || !jiraTicketId) {
-        lastLine = ":comment:";
+      lastLine = ":comment:";
     } else {
-        lastLine = `:jira2: ${getJiraLink(jiraTicketId)}`;
+      lastLine = `:jira2: ${getJiraLink(jiraTicketId)}`;
     }
 
     // Using actual newlines in template literal for better readability and safety
@@ -77,58 +77,58 @@ ${lastLine}`.trim();
   try {
     // Fetch options first
     chrome.storage.sync.get({
-        emojis: []
+      emojis: []
     }, (items) => {
-        const [title, jiraTicketId] = getTitle();
-        // Use stored emojis if available, otherwise default list inside getEmoji
-        const emojiBegin = getEmoji(items.emojis);
-        const emojiEnd = getEmoji(items.emojis);
-        
-        const text = buildText(title, emojiBegin, emojiEnd, window.location.href, jiraTicketId);
-        
-        // Copy to clipboard
-        const copyToClipboard = async (str) => {
-            try {
-                await navigator.clipboard.writeText(str);
-                return true;
-            } catch (err) {
-                console.error('Clipboard API failed', err);
-                return false;
-            }
-        };
-        
-        // Fallback copy
-        const fallbackCopy = (str) => {
-            const textArea = document.createElement("textarea");
-            textArea.value = str;
-            textArea.style.position = "fixed"; // Avoid scrolling to bottom
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            let success = false;
-            try {
-                success = document.execCommand('copy');
-            } catch (err) {
-                console.error('Fallback copy failed', err);
-            }
-            document.body.removeChild(textArea);
-            return success;
-        };
+      const [title, jiraTicketId] = getTitle();
+      // Use stored emojis if available, otherwise default list inside getEmoji
+      const emojiBegin = getEmoji(items.emojis);
+      const emojiEnd = getEmoji(items.emojis);
 
-        // Execute copy
-        copyToClipboard(text).then(success => {
-            if (!success) {
-                success = fallbackCopy(text);
-            }
-            
-            if (success) {
-                // Send message to background script to update icon
-                chrome.runtime.sendMessage({ action: "updateIcon", status: "success" });
-            } else {
-                 chrome.runtime.sendMessage({ action: "updateIcon", status: "error" });
-                 prompt("Auto-copy failed. Please copy manually:", text);
-            }
-        });
+      const text = buildText(title, emojiBegin, emojiEnd, window.location.href, jiraTicketId);
+
+      // Copy to clipboard
+      const copyToClipboard = async (str) => {
+        try {
+          await navigator.clipboard.writeText(str);
+          return true;
+        } catch (err) {
+          console.error('Clipboard API failed', err);
+          return false;
+        }
+      };
+
+      // Fallback copy
+      const fallbackCopy = (str) => {
+        const textArea = document.createElement("textarea");
+        textArea.value = str;
+        textArea.style.position = "fixed"; // Avoid scrolling to bottom
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        let success = false;
+        try {
+          success = document.execCommand('copy');
+        } catch (err) {
+          console.error('Fallback copy failed', err);
+        }
+        document.body.removeChild(textArea);
+        return success;
+      };
+
+      // Execute copy
+      copyToClipboard(text).then(success => {
+        if (!success) {
+          success = fallbackCopy(text);
+        }
+
+        if (success) {
+          // Send message to background script to update icon
+          chrome.runtime.sendMessage({ action: "updateIcon", status: "success" });
+        } else {
+          chrome.runtime.sendMessage({ action: "updateIcon", status: "error" });
+          prompt("Auto-copy failed. Please copy manually:", text);
+        }
+      });
     });
 
   } catch (e) {
